@@ -590,6 +590,8 @@ cargo run -p burn-tensor --example einsum --features flex,autodiff
 | `linalg::lu(tensor)`                               | `torch.linalg.lu(tensor)`                           |
 | `linalg::qr(tensor)`                               | `torch.linalg.qr(tensor)`                           |
 | `linalg::solve(a, b)`                              | `torch.linalg.solve(a, b)`                          |
+| `linalg::solve_triangular(a, b, upper, left)`      | `torch.linalg.solve_triangular(a, b, upper, left)`  |
+| `linalg::solve_triangular_by_blocks(a, b, upper, left, block_size)`      | `torch.linalg.solve_triangular(a, b, upper, left)`  |
 | `linalg::svd(tensor, sweeps)`                      | `torch.linalg.svd(tensor)`                          |
 | `linalg::matvec(matrix, vector)`                   | `torch.matmul(matrix, vector)` / `@` operator       |
 | `linalg::max_abs_norm(tensor, dim)`                | _No direct equivalent_                              |

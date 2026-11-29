@@ -71,6 +71,86 @@ impl TensorCheck {
         Self::lu_input_tensor::<D>(ops, dims, dtype)
     }
 
+    pub(crate) fn solve_triangular_generic_param<const D: usize>(ops: &str) -> Self {
+        let mut check = Self::Ok;
+        if D < 2 {
+            check = check.register(
+                ops,
+                TensorError::new("The input tensors must have at least two dimensions."),
+            );
+        }
+        check
+    }
+
+    pub(crate) fn solve_triangular_input_tensors<const D: usize>(
+        ops: &str,
+        a_dtype: DType,
+        b_dtype: DType,
+        a_dims: &[usize],
+        b_dims: &[usize],
+        left: bool,
+    ) -> Self {
+        let mut check = Self::Ok;
+        if a_dtype != b_dtype {
+            check = check.register(
+                ops,
+                TensorError::new("The input tensors must have the same dtype"),
+            );
+        }
+        if matches!(a_dtype, DType::QFloat(_)) {
+            check = check.register(
+                ops,
+                TensorError::new("The input tensors must have a real float dtype"),
+            );
+        }
+        if a_dims[D - 1] != a_dims[D - 2] {
+            check = check.register(
+                ops,
+                TensorError::new("Input tensor dimensions mismatch: a_dims[D-1] != a_dims[D-2]."),
+            );
+        }
+        match left {
+            true => {
+                if b_dims[D - 1] != a_dims[D - 2] {
+                    check = check.register(
+                        ops,
+                        TensorError::new(
+                            "Input tensor dimensions mismatch: a_dims[D-2] != b_dims[D-1].",
+                        ),
+                    );
+                }
+            }
+            false => {
+                if b_dims[D - 2] != a_dims[D - 1] {
+                    check = check.register(
+                        ops,
+                        TensorError::new(
+                            "Input tensor dimensions mismatch: a_dims[D-1] != b_dims[D-2].",
+                        ),
+                    );
+                }
+            }
+        }
+        check
+    }
+
+    pub(crate) fn solve_triangular_by_blocks_inputs<const D: usize>(
+        ops: &str,
+        a_dtype: DType,
+        b_dtype: DType,
+        a_dims: &[usize],
+        b_dims: &[usize],
+        left: bool,
+        block_size: usize,
+    ) -> Self {
+        let mut check =
+            Self::solve_triangular_input_tensors::<D>(ops, a_dtype, b_dtype, a_dims, b_dims, left);
+        if block_size < 1 {
+            check = check.register(ops, TensorError::new("block_size must be greater than 0."))
+        }
+        check
+    }
+
     pub(crate) fn svd_input_tensor<const D: usize, const D1: usize>(
         ops: &str,
         dims: &[usize],

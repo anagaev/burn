@@ -26,6 +26,7 @@ pub(crate) mod matvec;
 pub(crate) mod outer;
 pub(crate) mod qr;
 pub(crate) mod solve;
+pub(crate) mod solvers;
 pub(crate) mod svd;
 pub(crate) mod trace;
 pub(crate) mod vector_norm;
